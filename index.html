@@ -65,8 +65,8 @@
 
         <!-- KANAN: FORM INPUT PESANAN MASUK -->
         <div class="flex-1 w-full max-w-md">
-            <!-- Pengiriman data menggunakan action bawaan HTML HTML -->
-            <form action="https://script.google.com/macros/s/AKfycbzKH6Lw6Rcc-cDUM24z2hI0k7GqJd_t-5HwX-4F9LItUpVTtzFIhteVhG1dFbJv9GFx/exec" method="POST" class="bg-[#f4bdc6] border-[3px] border-[#7d202e] rounded-[24px] p-6 md:p-8 shadow-xl space-y-4">
+            <!-- Form ditangani oleh JavaScript melalui event onsubmit -->
+            <form id="orderForm" onsubmit="submitForm(event)" class="bg-[#f4bdc6] border-[3px] border-[#7d202e] rounded-[24px] p-6 md:p-8 shadow-xl space-y-4">
 
                 <!-- Input 1: Tanggal -->
                 <div class="space-y-1">
@@ -93,12 +93,53 @@
                 </div>
 
                 <!-- Button Simpan -->
-                <button type="submit" class="w-full bg-[#7d202e] text-white font-bold py-3 rounded-xl hover:bg-[#611621] active:scale-[0.99] transition-all shadow-md text-sm uppercase tracking-wide">
+                <button type="submit" id="submitBtn" class="w-full bg-[#7d202e] text-white font-bold py-3 rounded-xl hover:bg-[#611621] active:scale-[0.99] transition-all shadow-md text-sm uppercase tracking-wide">
                     Simpan Data Pesanan ✨
                 </button>
             </form>
         </div>
     </div>
 
+    <!-- SCRIPT JAVASCRIPT UNTUK POP-UP ALERT -->
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKH6Lw6Rcc-cDUM24z2hI0k7GqJd_t-5HwX-4F9LItUpVTtzFIhteVhG1dFbJv9GFx/exec";
+
+        function submitForm(event) {
+            event.preventDefault(); // Mencegah form berpindah/redirect halaman
+
+            const form = document.getElementById('orderForm');
+            const btn = document.getElementById('submitBtn');
+
+            // Ubah tampilan button saat proses menyimpan
+            btn.disabled = true;
+            btn.innerText = "MENYIMPAN... ⏳";
+
+            const formData = new FormData(form);
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Tampilkan pop-up alert sukses
+                    alert('Sukses! Data pesanan Alkasa Craft berhasil disimpan ke Google Sheets.');
+                    form.reset(); // Kosongkan form setelah sukses
+                } else {
+                    alert('Gagal menyimpan data: ' + (data.message || 'Terjadi kesalahan.'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan koneksi saat mengirim data.');
+            })
+            .finally(() => {
+                // Kembalikan status button
+                btn.disabled = false;
+                btn.innerText = "SIMPAN DATA PESANAN ✨";
+            });
+        }
+    </script>
 </body>
 </html>
